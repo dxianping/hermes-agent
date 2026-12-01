@@ -29,7 +29,7 @@ def _catalog_scopes(server):
     scopes = {view.scope_id for view in manager.instances()
               if manager._instance(view.server_name, view.scope_id).transport is server}
     if mcp_server_skills_enabled(server._config):
-        from tools.mcp_tool_common import _core
+        from tools.mcp.common import _core
         with _core._lock:
             owners = [_core._server_registry_scope(key) or ""
                       for key, live in _core._servers.items() if live is server]

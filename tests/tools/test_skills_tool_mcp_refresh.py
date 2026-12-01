@@ -50,7 +50,7 @@ class _Manager:
 @pytest.fixture
 def refresh_env(monkeypatch):
     """An opted-in server set, a recorded connect nudge, and a running MCP loop."""
-    from tools.mcp_tool_loop import _ensure_mcp_loop
+    from tools.mcp.loop import _ensure_mcp_loop
 
     state = {"servers": {"acme"}, "connected": []}
     monkeypatch.setattr(skills_tool_mcp, "known_server_labels", lambda: set(state["servers"]))

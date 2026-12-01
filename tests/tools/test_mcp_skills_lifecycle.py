@@ -10,7 +10,7 @@ from agent.skills_contracts import SkillError, SkillErrorCode
 from agent.skills_index_delta import stage_skills_index_note
 from tests.fakes.fake_mcp_skills import FakeSkill, FakeSkillsServer, FakeSkillsSender
 from tools import mcp_skills_manager as catalogs
-from tools.mcp_tool import MCPServerTask
+from tools.mcp.client import MCPServerTask
 
 
 @pytest.fixture
@@ -144,7 +144,7 @@ async def test_confirmed_disconnect_fences_an_inflight_catalog(catalog):
 
 @pytest.mark.asyncio
 async def test_resource_notification_eventually_refreshes_inside_the_debounce_window(catalog, monkeypatch):
-    from tools.mcp_tool_common import _core
+    from tools.mcp.common import _core
     from tests.waiting import async_wait_until
 
     _core._ensure_mcp_sdk()

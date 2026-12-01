@@ -43,9 +43,9 @@ def live_catalog(tmp_path, monkeypatch):
     """A connected real stdio skills server whose published catalog the test can rewrite."""
     from tests.fakes.fake_mcp_skills import FakeSkill
     from tools import mcp_skills_manager as catalogs
-    from tools.mcp_tool_discovery import _discover_and_register_server
-    from tools.mcp_tool_lifecycle import shutdown_mcp_servers
-    from tools.mcp_tool_loop import _ensure_mcp_loop, _run_on_mcp_loop
+    from tools.mcp.discovery import _discover_and_register_server
+    from tools.mcp.lifecycle import shutdown_mcp_servers
+    from tools.mcp.loop import _ensure_mcp_loop, _run_on_mcp_loop
 
     monkeypatch.setattr(catalogs, "_MANAGER", catalogs.SkillsOverMcpManager())
     monkeypatch.setattr(catalogs, "current_scope_id", lambda: "")
@@ -67,7 +67,7 @@ def live_catalog(tmp_path, monkeypatch):
 
 
 def test_live_stdio_reconnect_replaces_the_catalog(live_catalog):
-    from tools.mcp_tool_common import _core
+    from tools.mcp.common import _core
 
     manager, scope, kept = live_catalog["manager"], live_catalog["scope"], live_catalog["kept"]
     assert {entry.name for entry in manager.entries(scope)} == {"removed", "kept"}
@@ -105,7 +105,7 @@ def test_a_listing_reads_the_catalog_the_server_serves_now(live_catalog, monkeyp
 def test_a_listing_over_a_connection_the_server_dropped_verifies_nothing(live_catalog, monkeypatch):
     """A connect-time snapshot must not outlive the connection it was read over."""
     from tools import skills_tool_mcp
-    from tools.mcp_tool_common import _core
+    from tools.mcp.common import _core
 
     manager, scope = live_catalog["manager"], live_catalog["scope"]
     monkeypatch.setattr(skills_tool_mcp, "known_server_labels", lambda: {live_catalog["server"]})

@@ -1,7 +1,7 @@
 """Skills-over-MCP instance manager: capability gating, discovery, and verified reads.
 
 The manager deliberately does not own a connection. It observes the ``MCPServerTask``
-that ``tools.mcp_tool`` already runs, sends its requests through the same dispatch
+that ``tools.mcp.client`` already runs, sends its requests through the same dispatch
 and lock the ordinary MCP tools use, and never opens a second client — a private
 client would miss the profile's credentials, its scope binding and its reconnect
 budget, and would hand the model content from a different trust domain than the
@@ -132,7 +132,7 @@ class _Instance:
 
 
 class _McpSender:
-    """The production sender: rides the connection ``tools.mcp_tool`` already owns.
+    """The production sender: rides the connection ``tools.mcp.client`` already owns.
 
     Two entry points because the manager is reached from two contexts and they are
     not interchangeable. ``send`` is awaited from code already running on the MCP
@@ -143,7 +143,7 @@ class _McpSender:
     """
 
     async def send(self, server_name: str, op: str, request: Any, result_type: Any, timeout: float) -> Any:
-        from tools.mcp_tool_discovery import _get_connected_server_for_call
+        from tools.mcp.discovery import _get_connected_server_for_call
 
         server = _get_connected_server_for_call(server_name)
         if server is None or getattr(server, "session", None) is None:
@@ -152,7 +152,7 @@ class _McpSender:
 
     async def send_to(self, server: Any, op: str, request: Any, result_type: Any,
                       timeout: float, session_token: Any = None) -> Any:
-        from tools.mcp_tool_handlers import _track_inflight_rpc
+        from tools.mcp.handlers import _track_inflight_rpc
 
         async with _track_inflight_rpc(server, server.name, op, retry_safe=True):
             async with server._rpc_lock:
@@ -164,7 +164,7 @@ class _McpSender:
                                                   request_read_timeout_seconds=timeout)
 
     def send_sync(self, server_name: str, op: str, request: Any, result_type: Any, timeout: float) -> Any:
-        from tools.mcp_tool_loop import _run_on_mcp_loop
+        from tools.mcp.loop import _run_on_mcp_loop
 
         return _run_on_mcp_loop(
             lambda: self.send(server_name, op, request, result_type, timeout),
@@ -598,7 +598,7 @@ class SkillsOverMcpManager:
         try:
             sender = self._sender_for(inst)
             if isinstance(sender, _McpSender) and inst.transport is not None:
-                from tools.mcp_tool_loop import _run_on_mcp_loop
+                from tools.mcp.loop import _run_on_mcp_loop
                 return _run_on_mcp_loop(
                     lambda: self._rpc_async(inst, op, request, result_type, timeout),
                     timeout=timeout + _BRIDGE_HEADROOM_SECONDS)
@@ -730,7 +730,7 @@ def current_scope_id() -> str:
     file its catalogs under a scope its connections do not belong to.
     """
     try:
-        from tools.mcp_tool import _mcp_registry_scope
+        from tools.mcp.client import _mcp_registry_scope
         return _mcp_registry_scope() or ""
     except Exception:
         logger.debug("MCP registry scope unavailable; defaulting to the single-profile scope", exc_info=True)

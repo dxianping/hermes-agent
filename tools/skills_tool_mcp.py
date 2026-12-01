@@ -401,7 +401,7 @@ def _connect_servers(servers: list[str]) -> None:
         from tools.mcp_oauth import suppress_interactive_oauth
     except ImportError:
         from contextlib import nullcontext as suppress_interactive_oauth
-    from tools.mcp_tool_discovery import discover_mcp_tools
+    from tools.mcp.discovery import discover_mcp_tools
 
     with suppress_interactive_oauth():
         discover_mcp_tools(allowed_mcp_names=servers)
@@ -440,7 +440,7 @@ def refresh_catalogs(*, timeout: float = EXPLICIT_REFRESH_TIMEOUT_SECONDS,
     if missing:
         _connect_servers(missing)
     try:
-        from tools.mcp_tool_loop import _run_on_mcp_loop
+        from tools.mcp.loop import _run_on_mcp_loop
         return _run_on_mcp_loop(lambda: _refresh_on_loop(manager, scope, servers, timeout),
                                 timeout=timeout + _BRIDGE_MARGIN_SECONDS)
     except TimeoutError:
